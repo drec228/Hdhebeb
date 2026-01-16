@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RGH Patches Premium | Xbox 360</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #107c10; /* Xbox Green */
+            --dark: #0a0a0a;
+            --surface: #1a1a1a;
+            --text: #ffffff;
+            --accent: #00ff00;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+        body {
+            background-color: var(--dark);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: radial-gradient(circle at center, #1a3a1a 0%, #0a0a0a 100%);
+            min-height: 100vh;
+        }
+
+        /* --- ANIMAÇÕES --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .hidden { display: none !important; }
+
+        /* --- TELAS DE AUTH (GOOGLE, REGISTRO, LOGIN ADM) --- */
+        .auth-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 3000;
+            background: radial-gradient(circle at center, #1a3a1a 0%, #0a0a0a 100%);
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .logo-xbox {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: block;
+            text-shadow: 0 0 15px var(--primary);
+        }
+
+        .btn-google {
+            background: #fff;
+            color: #444;
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-google:hover { transform: scale(1.05); }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            color: #fff;
+            transition: 0.3s;
+        }
+
+        .form-input:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--primary); }
+
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-main:hover { background: var(--accent); color: #000; transform: scale(1.02); }
+
+        /* --- HEADER & NAV --- */
+        header {
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.9);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .search-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 40%;
+        }
+
+        .search-bar {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            background: #222;
+            color: white;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .control-item {
+            font-size: 1.5rem;
+            cursor: pointer;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .control-item:hover { color: var(--primary); }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: red;
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* PERFIL DROPDOWN */
+        #profile-menu {
+            position: absolute;
+            top: 85px;
+            right: 5%;
+            background: var(--surface);
+            border: 1px solid var(--primary);
+            border-radius: 15px;
+            padding: 25px;
+            width: 250px;
+            z-index: 1001;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+            text-align: center;
+        }
+
+        /* --- GRID DE JOGOS --- */
+        .main-content { padding: 40px 5%; }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .game-card {
+            background: var(--surface);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: 0.4s;
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .game-img { width: 100%; height: 380px; object-fit: cover; }
+        .game-info { padding: 20px; }
+        .game-price { color: var(--accent); font-weight: bold; font-size: 1.3rem; margin: 10px 0; }
+
+        .game-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-buy { background: var(--primary); border: none; padding: 10px; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; }
+        .btn-desc { background: #444; border: none; padding: 10px; border-radius: 8px; color: white; cursor: pointer; }
+
+        /* --- MODAIS --- */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 4000; padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 550px;
+            width: 100%;
+            border: 1px solid var(--primary);
+            position: relative;
+        }
+
+        /* --- PAINEL ADM --- */
+        .admin-panel { background: #050505; min-height: 100vh; }
+        .admin-nav {
+            background: #111;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .user-row {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary);
+        }
+
+        footer { padding: 40px; text-align: center; border-top: 1px solid #222; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <div id="screen-google" class="auth-container">
+        <div class="glass-card">
+            <span class="logo-xbox"><i class="fab fa-xbox"></i> RGH PATCHS</span>
+            <h2>Bem-vindo!</h2>
+            <p style="color: #bbb;">Use sua conta Google para entrar</p>
+            <button class="btn-google" onclick="loginGoogle()">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/pwa_list/google.svg" width="20">
+                Entrar com Google
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-register" class="auth-container hidden">
+        <div class="glass-card">
+            <h2>Novo Usuário</h2>
+            <p style="margin-bottom: 20px; color: #aaa;">Escolha como quer ser chamado no site</p>
+            <input type="text" id="reg-fullname" class="form-input" placeholder="Nome Completo">
+            <input type="email" id="reg-site-email" class="form-input" placeholder="E-mail de Contato">
+            <input type="text" id="reg-nickname" class="form-input" placeholder="Nickname de Usuário">
+            <button class="btn-main" onclick="finishRegistration()">CONCLUIR CADASTRO</button>
+        </div>
+    </div>
+
+    <div id="screen-adm-login" class="auth-container hidden">
+        <div class="glass-card" style="border-color: #ff0000;">
+            <span class="logo-xbox" style="color: #ff0000;"><i class="fas fa-user-shield"></i> PAINEL ADM</span>
+            <h2>Acesso Restrito</h2>
+            <p style="margin-bottom: 20px;">Identifique-se</p>
+            <input type="text" id="adm-user" class="form-input" placeholder="Usuário Admin">
+            <input type="password" id="adm-pass" class="form-input" placeholder="Senha de Acesso">
+            <button class="btn-main" style="background: #900;" onclick="checkAdminLogin()">ENTRAR NO PAINEL</button>
+            <p style="margin-top: 15px; cursor: pointer; font-size: 0.8rem;" onclick="location.reload()">VOLTAR</p>
+        </div>
+    </div>
+
+    <div id="screen-main" class="hidden">
+        <header>
+            <span class="logo-xbox" style="font-size: 1.5rem; margin-bottom: 0;"><i class="fab fa-xbox"></i> RGH</span>
+            
+            <div class="search-box">
+                <input type="text" class="search-bar" placeholder="Buscar patches..." onkeyup="searchGame(this.value)">
+            </div>
+
+            <div class="header-controls">
+                <div class="control-item" onclick="openCart()">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </div>
+                <div class="control-item" onclick="toggleProfileMenu()">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+
+            <div id="profile-menu" class="hidden">
+                <h4 id="p-nick" style="color: var(--primary); font-weight: bold;"></h4>
+                <p id="p-email" style="font-size: 0.8rem; color: #888; margin-bottom: 15px;"></p>
+                <button class="btn-main" style="background: #900; font-size: 0.8rem;" onclick="logout()">SAIR DA CONTA</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <h1>Lançamentos <span style="color: var(--primary);">Premium</span></h1>
+            <div class="games-grid" id="games-grid"></div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 RGH Super Mil. <span id="ivo-trigger" style="cursor:pointer; opacity: 0.4;">Desenvolvido por ivo</span></p>
+        </footer>
+    </div>
+
+    <div id="modal-cart" class="modal hidden">
+        <div class="modal-content">
+            <h2 style="color: var(--primary);"><i class="fas fa-box-open"></i> Meus Pedidos</h2>
+            <div id="cart-items-list" style="max-height: 350px; overflow-y: auto; margin-top: 20px;">
+                </div>
+            <button class="btn-main" style="background: #333; margin-top: 20px;" onclick="closeModals()">FECHAR</button>
+        </div>
+    </div>
+
+    <div id="modal-buy" class="modal hidden">
+        <div class="modal-content">
+            <h2>Finalizar Compra</h2>
+            <p>Valor: <span id="buy-val" style="color: var(--accent); font-weight: bold;"></span></p>
+            <center>
+                <img id="qr-code-pix" src="" style="width: 200px; margin: 25px; border: 5px solid #fff; border-radius: 15px;">
+                <p style="font-size: 0.8rem; background: #000; padding: 10px;">CHAVE CPF: 980.949.550-15</p>
+            </center>
+            <button class="btn-main" onclick="confirmPurchase()">JÁ PAGUEI</button>
+            <button class="btn-main" style="background: #222; margin-top: 10px;" onclick="closeModals()">CANCELAR</button>
+        </div>
+    </div>
+
+    <div id="screen-admin" class="admin-panel hidden">
+        <div class="admin-nav">
+            <button class="btn-main" style="width: auto;" onclick="showAdminTab('users')">USUÁRIOS</button>
+            <button class="btn-main" style="width: auto;" onclick="showAdminTab('games')">ADD VIA JSON</button>
+            <button class="btn-main" style="width: auto; background: #900;" onclick="location.reload()">SAIR ADM</button>
+        </div>
+        <div id="admin-users-view" style="padding: 40px 10%;">
+            <h2>Controle de Usuários</h2>
+            <div id="users-list-container" style="margin-top: 20px;"></div>
+        </div>
+        <div id="admin-games-view" class="hidden" style="padding: 40px 10%;">
+            <h2>Gerenciador JSON</h2>
+            <textarea id="json-input" class="form-input" style="height: 150px;" placeholder='Cole o código do jogo aqui...'></textarea>
+            <button class="btn-main" onclick="addGameViaJson()">CADASTRAR JOGO</button>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4Wl1S3ALEVtb3aZ61A2ZEPaDo24F_LMo",
+            authDomain: "kv-xbox-360.firebaseapp.com",
+            projectId: "kv-xbox-360",
+            storageBucket: "kv-xbox-360.firebasestorage.app",
+            messagingSenderId: "742398674190",
+            appId: "1:742398674190:web:62b64a9167d4f32844435f"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        let currentUser = null;
+        let selectedGameId = null;
+        let games = JSON.parse(localStorage.getItem('database_games')) || [
+            { id: 1, name: "FIFA 24 Patch RGH", price: "45,90", img: "https://m.media-amazon.com/images/I/81fH2vP2KFL._AC_SL1500_.jpg", link: "https://google.com" }
+        ];
+        let users = JSON.parse(localStorage.getItem('database_users')) || [];
+
+        // LÓGICA DE LOGIN COM VERIFICAÇÃO DE REGISTRO
+        auth.onAuthStateChanged(user => {
+            if(user) {
+                const found = users.find(u => u.email_google === user.email);
+                if(found && found.nickname) {
+                    currentUser = found;
+                    showMain(); // SE JÁ TEM CONTA, ENTRA DIRETO
+                } else {
+                    // SE É NOVO, VAI PARA TELA DE NOME
+                    document.getElementById('screen-google').classList.add('hidden');
+                    document.getElementById('screen-register').classList.remove('hidden');
+                    document.getElementById('reg-site-email').value = user.email;
+                }
+            } else { showLogin(); }
+        });
+
+        function loginGoogle() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+
+        function finishRegistration() {
+            const nick = document.getElementById('reg-nickname').value;
+            const full = document.getElementById('reg-fullname').value;
+            const email = document.getElementById('reg-site-email').value;
+            if(!nick || !full || !email) return alert("Preencha todos os campos!");
+
+            const newUser = {
+                fullname: full, email_site: email, email_google: auth.currentUser.email,
+                nickname: nick, unlocked: [], pendingGame: null
+            };
+            users.push(newUser);
+            saveData();
+            currentUser = newUser;
+            showMain();
+        }
+
+        function showMain() {
+            document.querySelectorAll('.auth-container').forEach(c => c.classList.add('hidden'));
+            document.getElementById('screen-main').classList.remove('hidden');
+            document.getElementById('p-nick').innerText = "@" + currentUser.nickname;
+            document.getElementById('p-email').innerText = currentUser.email_site;
+            updateCartBadge();
+            renderGames();
+        }
+
+        function showLogin() {
+            document.getElementById('screen-main').classList.add('hidden');
+            document.getElementById('screen-google').classList.remove('hidden');
+        }
+
+        function logout() { auth.signOut().then(() => location.reload()); }
+
+        function openCart() {
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = '';
+            document.getElementById('modal-cart').classList.remove('hidden');
+            if(currentUser.unlocked.length === 0) {
+                list.innerHTML = `<center><p style="color:#666; padding:20px;">Nenhum patch liberado no carrinho.</p></center>`;
+            } else {
+                currentUser.unlocked.forEach(id => {
+                    const g = games.find(game => game.id == id);
+                    if(g) list.innerHTML += `<div class="user-row"><span>${g.name}</span> <button class="btn-buy" style="width:auto; padding:5px 15px;" onclick="window.open('${g.link}')">BAIXAR</button></div>`;
+                });
+            }
+        }
+
+        function renderGames(search = '') {
+            const grid = document.getElementById('games-grid');
+            grid.innerHTML = '';
+            games.filter(g => g.name.toLowerCase().includes(search.toLowerCase())).forEach(game => {
+                const isBought = currentUser.unlocked.includes(game.id);
+                grid.innerHTML += `
+                    <div class="game-card">
+                        <img src="${game.img}" class="game-img">
+                        <div class="game-info">
+                            <h3>${game.name}</h3>
+                            <p class="game-price">R$ ${game.price}</p>
+                            <div class="game-btns">
+                                ${isBought ? `<button class="btn-main" style="grid-column: span 2; background:#0066ff;" onclick="window.open('${game.link}')">BAIXAR</button>` : 
+                                `<button class="btn-buy" onclick="openBuy(${game.id})">COMPRAR</button>
+                                 <button class="btn-desc">INFO</button>`}
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function openBuy(id) {
+            selectedGameId = id;
+            document.getElementById('buy-val').innerText = "R$ " + games.find(g => g.id === id).price;
+            document.getElementById('qr-code-pix').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=PIX_RGH`;
+            document.getElementById('modal-buy').classList.remove('hidden');
+        }
+
+        function confirmPurchase() {
+            const idx = users.findIndex(u => u.email_google === currentUser.email_google);
+            users[idx].pendingGame = selectedGameId;
+            saveData();
+            alert("Aviso enviado ao Admin!");
+            closeModals();
+        }
+
+        // --- ADMIN ---
+        document.getElementById('ivo-trigger').onclick = () => {
+            document.getElementById('screen-main').classList.add('hidden');
+            document.getElementById('screen-adm-login').classList.remove('hidden');
+        };
+
+        function checkAdminLogin() {
+            if(document.getElementById('adm-user').value === 'RGHSUPERMIL' && document.getElementById('adm-pass').value === 'SUPERMILRGH') {
+                document.getElementById('screen-adm-login').classList.add('hidden');
+                document.getElementById('screen-admin').classList.remove('hidden');
+                showAdminTab('users');
+            } else { alert("Acesso Negado!"); }
+        }
+
+        function showAdminTab(tab) {
+            document.getElementById('admin-users-view').classList.toggle('hidden', tab !== 'users');
+            document.getElementById('admin-games-view').classList.toggle('hidden', tab !== 'games');
+            if(tab === 'users') renderAdminUsers();
+        }
+
+        function renderAdminUsers() {
+            const container = document.getElementById('users-list-container');
+            container.innerHTML = '';
+            users.forEach(u => {
+                let btn = u.pendingGame ? `<button class="btn-buy" style="width:auto; padding:5px 10px;" onclick="liberar('${u.email_google}', ${u.pendingGame})">LIBERAR AGORA</button>` : `<span>Sem pedidos</span>`;
+                container.innerHTML += `<div class="user-row"><div><strong>${u.nickname}</strong> (${u.fullname})</div><div>${btn}</div></div>`;
+            });
+        }
+
+        function liberar(email, gId) {
+            const idx = users.findIndex(u => u.email_google === email);
+            if(!users[idx].unlocked.includes(gId)) users[idx].unlocked.push(gId);
+            users[idx].pendingGame = null;
+            saveData();
+            renderAdminUsers();
+            alert("Patch Liberado!");
+        }
+
+        function addGameViaJson() {
+            try {
+                const g = JSON.parse(document.getElementById('json-input').value);
+                games.push(g);
+                localStorage.setItem('database_games', JSON.stringify(games));
+                alert("Jogo Cadastrado!");
+                document.getElementById('json-input').value = '';
+            } catch(e) { alert("Erro no JSON!"); }
+        }
+
+        // --- AUX ---
+        function saveData() { localStorage.setItem('database_users', JSON.stringify(users)); }
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden')); }
+        function updateCartBadge() { document.getElementById('cart-count').innerText = currentUser.unlocked.length; }
+        function toggleProfileMenu() { document.getElementById('profile-menu').classList.toggle('hidden'); }
+        function searchGame(v) { renderGames(v); }
+    </script>
+</body>
+</html>
+
